@@ -3,7 +3,7 @@ name = "website"
 version = "0.1.0"
 description = "My web site!"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.13"
 dependencies = [
     "django>=5.2.18",
     "gunicorn>=23.0.0",
