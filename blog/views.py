@@ -10,10 +10,10 @@ from rest_framework import generics, permissions, status, views
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from django.urls import reverse
-from django.utils.html import strip_tags
+from django.utils.html import escape, strip_tags
 from django.utils.safestring import mark_safe
 
-from blog.extractor import extract_article_from_url
+from blog.extractor import UnsafeURLError, extract_article_from_url
 from blog.models import Post, Article
 from blog.serializers import ArticleAutoCreateSerializer, ArticleSerializer
 
@@ -87,7 +87,10 @@ def blog_category(request, category):
 
 
 def blog_post(request, slug):
-    post = get_object_or_404(Post, slug=slug)
+    posts = (
+        Post.objects.all() if request.user.is_staff else Post.objects.filter(status=1)
+    )
+    post = get_object_or_404(posts, slug=slug)
     post.html_text = _markdown_to_html(post.text)  # Convert Markdown to HTML
 
     # Find related posts using semantic search (excluding the current post)
@@ -162,10 +165,12 @@ def search_results(request):
                 start = max(0, position - 50)
                 end = min(len(text), position + len(query) + 50)
                 raw_snippet = text[start:end]
+                escaped_snippet = escape(raw_snippet)
+                escaped_query = escape(query)
                 highlighted_snippet = re.sub(
-                    f"({re.escape(query)})",
+                    f"({re.escape(escaped_query)})",
                     r'<mark class="p-0 bg-warning">\1</mark>',
-                    raw_snippet,
+                    escaped_snippet,
                     flags=re.IGNORECASE,
                 )
                 snippet = mark_safe(f"...{highlighted_snippet}...")
@@ -228,20 +233,32 @@ def _extract_article_or_error(url: str):
     try:
         extracted = extract_article_from_url(url)
         return extracted, None
+    except UnsafeURLError:
+        logger.warning("Blocked unsafe URL during article extraction: %s", url)
+        return None, Response(
+            {"error": "The requested URL is not allowed."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
     except httpx.HTTPStatusError as e:
+        logger.warning(
+            "HTTP %s error fetching URL for article extraction: %s",
+            e.response.status_code,
+            url,
+        )
         return None, Response(
             {"error": f"Failed to fetch URL: HTTP {e.response.status_code}"},
             status=status.HTTP_400_BAD_REQUEST,
         )
-    except httpx.RequestError as e:
+    except httpx.RequestError:
+        logger.exception("Network error connecting to URL: %s", url)
         return None, Response(
-            {"error": f"Failed to connect to URL: {str(e)}"},
+            {"error": "Failed to connect to the requested URL."},
             status=status.HTTP_400_BAD_REQUEST,
         )
-    except Exception as e:
+    except Exception:
         logger.exception("Error extracting article from URL: %s", url)
         return None, Response(
-            {"error": f"Extraction failed: {str(e)}"},
+            {"error": "Failed to extract article from the requested URL."},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
@@ -253,7 +270,7 @@ class ArticleExtractAPIView(views.APIView):
 
     **POST:**
     Extracts article title, author, and description from a URL.
-    Authentication is required.
+    Staff/admin authentication is required.
 
     *Request body:*
     ```json
@@ -263,7 +280,7 @@ class ArticleExtractAPIView(views.APIView):
     ```
     """
 
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAdminUser]
 
     def post(self, request, *args, **kwargs):
         serializer = ArticleAutoCreateSerializer(data=request.data)
@@ -292,7 +309,7 @@ class ArticleAutoCreateAPIView(views.APIView):
 
     **POST:**
     Creates a new article from a given URL.
-    Authentication is required for this method.
+    Staff/admin authentication is required for this method.
 
     *Request body:*
     ```json
@@ -303,7 +320,7 @@ class ArticleAutoCreateAPIView(views.APIView):
     ```
     """
 
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.IsAdminUser]
 
     def post(self, request, *args, **kwargs):
         serializer = ArticleAutoCreateSerializer(data=request.data)

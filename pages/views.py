@@ -2,7 +2,7 @@ import time
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.http import FileResponse, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
@@ -36,12 +36,21 @@ def home(request):
     return render(request, "pages/home.html", context)
 
 
+def _get_client_ip(request: HttpRequest) -> str:
+    x_forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    if x_forwarded_for:
+        first_hop = x_forwarded_for.split(",")[0].strip()
+        if first_hop:
+            return first_hop
+    return request.META.get("REMOTE_ADDR", "")
+
+
 def contact(request):
     if request.method != "POST":
         form = ContactForm()
         return render(request, "pages/contact.html", {"form": form})
 
-    ip_address = request.META.get("REMOTE_ADDR")
+    ip_address = _get_client_ip(request)
     cache_key = f"contact_form_{ip_address}"
 
     # Check if this IP has submitted in the last hour (production only)
@@ -64,12 +73,20 @@ def contact(request):
     email = form.cleaned_data["email"]
     message = form.cleaned_data["message"]
     message_body = f"Name: {name}\nEmail: {email}\n\nMessage:\n{message}"
-    send_mail(
-        f"Contact Form submission from {name}",
-        message_body,
-        email,  # From user's submitted email
-        ["lvccrespo@gmail.com"],
+
+    default_from = getattr(settings, "DEFAULT_FROM_EMAIL", None)
+    if default_from == "webmaster@localhost":
+        default_from = None
+    from_email = default_from or settings.EMAIL_HOST_USER or "noreply@cacrespo.xyz"
+
+    email_message = EmailMessage(
+        subject=f"Contact Form submission from {name}",
+        body=message_body,
+        from_email=from_email,
+        to=["lvccrespo@gmail.com"],
+        reply_to=[email],
     )
+    email_message.send()
     messages.success(request, "Your message has been sent successfully! Thank you. ✨")
 
     # Set cache for this IP for 1 hour (production only)
