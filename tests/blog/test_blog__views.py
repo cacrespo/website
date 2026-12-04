@@ -174,3 +174,56 @@ class BlogViewTests(TestCase):
             response,
             "This is <strong>bold</strong> text. This is <em>italic</em> text.",
         )
+
+    def test_draft_post_detail_hidden_from_anonymous_and_non_staff(self):
+        draft_post = Post.objects.create(
+            author=self.user,
+            title="Secret Draft",
+            slug="secret-draft",
+            text="Unpublished draft content.",
+            status=0,
+        )
+
+        # Anonymous user gets 404
+        response = self.client.get(f"/blog/post/{draft_post.slug}/")
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+
+        # Authenticated non-staff user gets 404
+        self.client.force_login(self.user)
+        response = self.client.get(f"/blog/post/{draft_post.slug}/")
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+
+    def test_draft_post_detail_accessible_to_staff(self):
+        staff_user = User.objects.create_user(
+            username="staffuser", password="staffpass123", is_staff=True
+        )
+        draft_post = Post.objects.create(
+            author=staff_user,
+            title="Staff Preview Draft",
+            slug="staff-preview-draft",
+            text="Draft preview content.",
+            status=0,
+        )
+
+        self.client.force_login(staff_user)
+        response = self.client.get(f"/blog/post/{draft_post.slug}/")
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertEqual(response.context["post"], draft_post)
+        self.assertContains(response, "Draft preview content.")
+
+    def test_search_results_escapes_snippet_html(self):
+        # Unclosed HTML tag bypasses strip_tags and would execute if not escaped
+        Article.objects.create(
+            title="XSS Test Article",
+            author="Security Tester",
+            comment='Look at <img src=x onerror=alert("xss") marker text here',
+            link="https://example.com/xss-test",
+        )
+
+        response = self.client.get("/blog/search/", {"q": "<img"})
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertNotContains(response, '<img src=x onerror=alert("xss")')
+        self.assertContains(
+            response,
+            '<mark class="p-0 bg-warning">&lt;img</mark> src=x onerror=alert(&quot;xss&quot;)',
+        )

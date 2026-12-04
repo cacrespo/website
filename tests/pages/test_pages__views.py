@@ -1,7 +1,8 @@
 from http import HTTPStatus
 from django.contrib.auth import get_user_model
 from django.core import mail
-from django.test import TestCase
+from django.core.cache import cache
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from blog.models import Activity, Post
 from pages.forms import ContactForm
@@ -68,6 +69,12 @@ class HomeViewTests(TestCase):
 
 
 class ContactViewTests(TestCase):
+    def setUp(self):
+        cache.clear()
+
+    def tearDown(self):
+        cache.clear()
+
     def test_get(self):
         response = self.client.get(reverse("contact"))
         self.assertEqual(response.status_code, HTTPStatus.OK)
@@ -88,6 +95,42 @@ class ContactViewTests(TestCase):
         self.assertEqual(
             mail.outbox[0].subject, "Contact Form submission from Test User"
         )
+        self.assertEqual(mail.outbox[0].from_email, "noreply@cacrespo.xyz")
+        self.assertEqual(mail.outbox[0].reply_to, ["test@example.com"])
+
+    @override_settings(DEBUG=False)
+    def test_post_rate_limited_by_x_forwarded_for(self):
+        form_data = {
+            "name": "Test User",
+            "email": "test@example.com",
+            "message": "This is a test message.",
+            "validator": "mostaza",
+        }
+        first = self.client.post(
+            reverse("contact"),
+            data=form_data,
+            HTTP_X_FORWARDED_FOR="203.0.113.10, 10.0.0.1",
+        )
+        self.assertEqual(first.status_code, HTTPStatus.FOUND)
+        self.assertEqual(len(mail.outbox), 1)
+
+        # Second request from same forwarded client IP is rate-limited
+        second = self.client.post(
+            reverse("contact"),
+            data=form_data,
+            HTTP_X_FORWARDED_FOR="203.0.113.10, 10.0.0.2",
+        )
+        self.assertEqual(second.status_code, HTTPStatus.FOUND)
+        self.assertEqual(len(mail.outbox), 1)
+
+        # Request from a different forwarded client IP succeeds
+        third = self.client.post(
+            reverse("contact"),
+            data=form_data,
+            HTTP_X_FORWARDED_FOR="203.0.113.20, 10.0.0.1",
+        )
+        self.assertEqual(third.status_code, HTTPStatus.FOUND)
+        self.assertEqual(len(mail.outbox), 2)
 
     def test_post_invalid_data(self):
         form_data = {
