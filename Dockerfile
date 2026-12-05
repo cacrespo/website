@@ -9,6 +9,8 @@ ARG DJANGO_ALLOWED_HOSTS
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 ENV DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS}
 ENV DJANGO_SETTINGS_MODULE=mysite.settings.base
 
@@ -42,6 +44,9 @@ CMD ["uv", "run", "manage.py", "runserver", "0.0.0.0:8000"]
 # ------------------------------
 FROM base AS production
 ENV DJANGO_SETTINGS_MODULE=mysite.settings.prod
+# Prevent `uv run` (e.g. via Makefile dbbackup/migrate) from trying to sync
+# or write to the read-only virtual environment at runtime.
+ENV UV_NO_SYNC=1
 
 # Install pg_dump ONLY for production (django-dbbackup)
 RUN apt-get update \
@@ -56,7 +61,7 @@ RUN useradd --create-home --shell /bin/bash appuser \
 USER appuser
 
 # Collect static files to be served in production using an ephemeral secret key
-RUN SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" uv run python manage.py collectstatic --no-input
+RUN SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(50))')" python manage.py collectstatic --no-input
 
-# Command to run Gunicorn
-CMD ["uv", "run", "gunicorn", "mysite.wsgi:application", "--bind", "0.0.0.0:8000"]
+# Command to run Gunicorn directly from /opt/venv/bin (no runtime uv sync)
+CMD ["gunicorn", "mysite.wsgi:application", "--bind", "0.0.0.0:8000"]
