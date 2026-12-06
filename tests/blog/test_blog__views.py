@@ -227,3 +227,46 @@ class BlogViewTests(TestCase):
             response,
             '<mark class="p-0 bg-warning">&lt;img</mark> src=x onerror=alert(&quot;xss&quot;)',
         )
+
+    def test_markdown_lists_without_blank_line_quotes_tables_and_images(self):
+        markdown_text = (
+            "## Section\n\n"
+            "> First quote line\n>\n> — Author\n\n"
+            "Requirements include:\n"
+            "- Performance\n"
+            "- **Reliability**\n\n"
+            "```markdown\n"
+            "Inside code fence:\n"
+            "- not a list\n"
+            "```\n\n"
+            "| Key | Value |\n"
+            "| --- | --- |\n"
+            "| A | 1 |\n\n"
+            "---\n\n"
+            "![Safe](https://example.com/img.png)\n"
+            "![Unsafe](javascript:alert(1))\n"
+        )
+        post = Post.objects.create(
+            author=self.user,
+            title="Rich Markdown Post",
+            slug="rich-markdown-post",
+            text=markdown_text,
+            status=1,
+            published_at=timezone.now(),
+        )
+        post.categories.add(self.category)
+
+        response = self.client.get(f"/blog/post/{post.slug}/")
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertContains(response, "<blockquote>")
+        self.assertContains(response, "<ul>\n<li>Performance</li>")
+        self.assertContains(response, "<li><strong>Reliability</strong></li>")
+        self.assertContains(response, "<table>")
+        self.assertContains(response, "<hr>")
+        self.assertContains(
+            response, '<img alt="Safe" src="https://example.com/img.png">'
+        )
+        # Disallowed protocol is stripped from img src
+        self.assertNotContains(response, "javascript:alert(1)")
+        # Code fence content is not turned into an HTML list
+        self.assertNotContains(response, "<li>not a list</li>")
