@@ -262,6 +262,95 @@ pre code {
   color: inherit;
 }
 
+/* Blog post Markdown typography */
+.post-content h2,
+.post-content h3,
+.post-content h4 {
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.post-content > h2:first-child,
+.post-content > h3:first-child,
+.post-content > h4:first-child {
+  margin-top: 0;
+}
+
+.post-content blockquote {
+  border-left: 4px solid var(--accent-color);
+  background-color: rgba(16, 185, 129, 0.06);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 0 0.5rem 0.5rem 0;
+  font-style: italic;
+  color: var(--text-main);
+}
+
+[data-bs-theme="dark"] .post-content blockquote {
+  background-color: rgba(52, 211, 153, 0.08);
+}
+
+.post-content blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.post-content ul,
+.post-content ol {
+  margin-bottom: 1.25rem;
+  padding-left: 1.5rem;
+}
+
+.post-content li {
+  margin-bottom: 0.4rem;
+}
+
+.post-content li::marker {
+  color: var(--accent-color);
+}
+
+.post-content a {
+  color: var(--accent-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.post-content a:hover {
+  color: var(--accent-hover);
+}
+
+.post-content hr {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  margin: 2rem 0;
+  opacity: 1;
+}
+
+.post-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 1.5rem 0;
+  box-shadow: var(--shadow-md);
+}
+
+.post-content table {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.post-content th,
+.post-content td {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border-color);
+}
+
+.post-content thead th {
+  background-color: rgba(148, 163, 184, 0.08);
+  font-weight: 600;
+}
+
 /* Page load and transition animations */
 @keyframes fadeInUp {
   from {

@@ -18,11 +18,58 @@ from blog.models import Post, Article
 from blog.serializers import ArticleAutoCreateSerializer, ArticleSerializer
 
 
+_FENCE_RE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
+_TOP_LEVEL_LIST_RE = re.compile(r"^(?:[-*+]|\d+\.)[ \t]+\S")
+_ANY_LIST_RE = re.compile(r"^[ \t]*(?:[-*+]|\d+\.)[ \t]+")
+
+
+def _normalize_markdown_lists(markdown_text: str) -> str:
+    """
+    Inserts a blank line before top-level Markdown lists that directly follow
+    a paragraph line (CommonMark/GFM style), since python-markdown requires
+    a blank line before lists. Ignores content inside fenced code blocks.
+    """
+    lines = markdown_text.replace("\r\n", "\n").split("\n")
+    normalized = []
+    fence_char = None
+    fence_len = 0
+
+    for line in lines:
+        fence_match = _FENCE_RE.match(line)
+        if fence_match:
+            marker = fence_match.group(1)
+            if fence_char is None:
+                fence_char = marker[0]
+                fence_len = len(marker)
+            elif marker[0] == fence_char and len(marker) >= fence_len:
+                fence_char = None
+                fence_len = 0
+            normalized.append(line)
+            continue
+
+        if (
+            fence_char is None
+            and _TOP_LEVEL_LIST_RE.match(line)
+            and normalized
+            and normalized[-1].strip()
+            and not _ANY_LIST_RE.match(normalized[-1])
+        ):
+            normalized.append("")
+
+        normalized.append(line)
+
+    return "\n".join(normalized)
+
+
 def _markdown_to_html(markdown_text):
     """
     Converts Markdown text to HTML and sanitizes it.
     """
-    html = markdown.markdown(markdown_text, extensions=["fenced_code", "codehilite"])
+    normalized_text = _normalize_markdown_lists(markdown_text)
+    html = markdown.markdown(
+        normalized_text,
+        extensions=["fenced_code", "codehilite", "tables", "sane_lists"],
+    )
     # Define allowed tags and attributes for sanitization
     allowed_tags = [
         "a",
@@ -31,12 +78,22 @@ def _markdown_to_html(markdown_text):
         "b",
         "blockquote",
         "code",
+        "del",
         "em",
+        "hr",
         "i",
+        "img",
         "li",
         "ol",
         "p",
+        "s",
         "strong",
+        "table",
+        "tbody",
+        "td",
+        "th",
+        "thead",
+        "tr",
         "ul",
         "h1",
         "h2",
@@ -54,9 +111,16 @@ def _markdown_to_html(markdown_text):
         "a": ["href", "title"],
         "abbr": ["title"],
         "acronym": ["title"],
+        "img": ["src", "alt", "title"],
+        "td": ["align"],
+        "th": ["align"],
     }
     sanitized_html = bleach.clean(
-        html, tags=allowed_tags, attributes=allowed_attrs, strip=True
+        html,
+        tags=allowed_tags,
+        attributes=allowed_attrs,
+        protocols=["http", "https", "mailto"],
+        strip=True,
     )
     return mark_safe(sanitized_html)
 
