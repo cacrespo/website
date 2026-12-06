@@ -3,11 +3,11 @@
 {% block page_title %}
 <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4 mt-3">
   <div>
-    <h1 class="h2 fw-bold mb-1 text-gradient">
+    <h1 class="h2 fw-bold mb-1">
       {% if category %}
-        <span class="text-muted-custom small fw-normal">Category:</span> {{ category }}
+        <span class="text-muted-custom small fw-normal">Category:</span> <span class="text-gradient">{{ category }}</span>
       {% else %}
-        Blog Posts 🍡
+        <span class="text-gradient">Blog Posts</span> <span aria-hidden="true">🍡</span>
       {% endif %}
     </h1>
     <p class="text-muted-custom mb-0">Some random texts written by friends and myself!</p>
