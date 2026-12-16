@@ -29,31 +29,31 @@
   <header class="mb-5">
     <nav class="navbar navbar-expand-lg fixed-top navbar-custom" aria-label="Main Navigation">
       <div class="container">
-        <a class="navbar-brand text-gradient" href="/">Carlos A. Crespo</a>
+        <a class="navbar-brand" href="/">Carlos A. Crespo</a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor04" aria-controls="navbarColor04" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor04" aria-controls="navbarColor04" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="navbarColor04">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
             <li class="nav-item">
-              <a class="nav-link py-2 {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_post' or request.resolver_match.url_name == 'blog_category' %}active fw-bold text-accent{% endif %}" href="{% url 'blog_list' %}"><i class="bi bi-journal-text me-1"></i> Blog</a>
+              <a class="nav-link py-2 {% if request.resolver_match.url_name == 'blog_list' or request.resolver_match.url_name == 'blog_post' or request.resolver_match.url_name == 'blog_category' %}active{% endif %}" href="{% url 'blog_list' %}">Blog</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link py-2 {% if request.resolver_match.url_name == 'blog_article' %}active fw-bold text-accent{% endif %}" href="{% url 'blog_article' %}"><i class="bi bi-bookmark-star me-1"></i> Articles</a>
+              <a class="nav-link py-2 {% if request.resolver_match.url_name == 'blog_article' %}active{% endif %}" href="{% url 'blog_article' %}">Articles</a>
             </li>
             <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle py-2 {% if request.resolver_match.url_name == 'contact' %}active fw-bold text-accent{% endif %}"
+              <a class="nav-link dropdown-toggle py-2 {% if request.resolver_match.url_name == 'contact' %}active{% endif %}"
                  href="#"
                  id="contactDropdown"
                  role="button"
                  data-bs-toggle="dropdown"
                  aria-expanded="false"
                  title="Get in touch with me!">
-                <i class="bi bi-chat-dots me-1"></i> Contact
+                Contact
               </a>
-              <div class="dropdown-menu shadow-sm" aria-labelledby="contactDropdown">
+              <div class="dropdown-menu" aria-labelledby="contactDropdown">
                 <a class="dropdown-item py-2" href="{% url 'contact' %}">
                   <i class="bi bi-card-text me-2" aria-hidden="true"></i> Contact Form
                 </a>
@@ -71,28 +71,28 @@
             </li>
           </ul>
 
-          <div class="d-flex align-items-center gap-3">
+          <div class="d-flex align-items-center gap-2">
+            <form class="d-flex navbar-search" action="{% url 'search_results' %}" method="get">
+              <div class="input-group input-group-sm">
+                <input class="form-control form-control-sm" name="q" type="search" placeholder="Search..." aria-label="Search">
+                <button class="btn btn-outline-custom btn-sm px-2" type="submit" aria-label="Submit search"><i class="bi bi-search"></i></button>
+              </div>
+            </form>
+
             <button class="btn btn-link nav-link p-0" id="theme-toggle" type="button" aria-label="Toggle theme">
               <i class="bi bi-sun-fill" id="theme-toggle-icon"></i>
             </button>
-
-            <form class="d-flex" action="{% url 'search_results' %}" method="get">
-              <div class="input-group">
-                <input class="form-control form-control-sm" name="q" type="search" placeholder="Search..." aria-label="Search">
-                <button class="btn btn-outline-custom btn-sm" type="submit"><i class="bi bi-search"></i></button>
-              </div>
-            </form>
           </div>
         </div>
       </div>
     </nav>
   </header>
 
-  <main class="flex-fill container py-3 mt-4 animate-fade-in">
+  <main class="flex-fill container py-4 mt-4 animate-fade-in">
     {% if messages %}
-      <div class="messages mb-3">
+      <div class="messages mb-4">
         {% for message in messages %}
-          <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm badge-custom p-3" role="alert">
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show card-modern p-3" role="alert">
             {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
           </div>
@@ -100,7 +100,7 @@
       </div>
     {% endif %}
 
-    <div class="page-header mb-4">
+    <div class="page-header">
       {% block page_title %}{% endblock %}
     </div>
 
@@ -109,9 +109,9 @@
     {% endblock %}
   </main>
 
-  <footer class="py-4 mt-auto text-center">
-    <div class="container">
-      <p class="mb-1 fw-bold">&copy; {% now "Y" %} Carlos A. Crespo</p>
+  <footer class="py-4 mt-5">
+    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-2 text-center text-md-start">
+      <p class="mb-0 meta-mono">&copy; {% now "Y" %} Carlos A. Crespo</p>
       <small class="text-muted-custom">
         The emojis in different parts of the site are the exclusive aesthetic touch of my daughter Sofía. 🧡
       </small>
