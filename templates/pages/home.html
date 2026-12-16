@@ -4,103 +4,101 @@
 {% block content %}
 <div class="container-fluid px-0">
 
-  <!-- Hero Section: Hybrid Bento Layout + Retro Dev Terminal -->
-  <section class="card card-modern mb-4 shadow-sm overflow-hidden">
-    <div class="card-body p-4 p-md-5">
-      <div class="row g-4 align-items-center">
-        <!-- Columna Izquierda: Mensaje y Declaración -->
-        <div class="col-lg-6 col-xl-7">
-          <h1 class="display-5 fw-bold mb-3 text-gradient">
-            Data, Software &amp; Too Many Hats
-          </h1>
-          <p class="fs-5 text-muted-custom mb-4 lh-base">
-            Turning messy data, weird ideas, and code into things that actually run. Sociologist by training, builder by habit.
-          </p>
-          <div class="d-flex flex-wrap gap-3 pt-1">
-            <a href="{% url 'contact' %}" class="btn btn-gradient d-inline-flex align-items-center gap-2 px-4 py-2">
-              <i class="bi bi-chat-text-fill"></i> Get in Touch
-            </a>
-            <a href="{% url 'blog_list' %}" class="btn btn-outline-custom d-inline-flex align-items-center gap-2 px-4 py-2">
-              <i class="bi bi-journal-text"></i> Read Blog
-            </a>
-          </div>
+  <!-- Hero Section: Open Swiss Grid + Interactive Dev Terminal -->
+  <section class="pt-2 pb-5 mb-5 border-bottom swiss-rule">
+    <div class="row g-4 g-lg-5 align-items-center">
+      <!-- Columna Izquierda: Mensaje y Declaración -->
+      <div class="col-lg-6 col-xl-7">
+        <h1 class="display-5 fw-semibold mb-3 text-gradient">
+          Data, Software &amp; Too Many Hats
+        </h1>
+        <p class="fs-5 text-muted-custom mb-4 lh-base">
+          Turning messy data, weird ideas, and code into things that actually run. Sociologist by training, builder by habit.
+        </p>
+        <div class="d-flex flex-wrap gap-2 pt-1">
+          <a href="{% url 'contact' %}" class="btn btn-gradient d-inline-flex align-items-center gap-2">
+            Get in Touch <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="{% url 'blog_list' %}" class="btn btn-outline-custom d-inline-flex align-items-center gap-2">
+            Read Blog
+          </a>
         </div>
+      </div>
 
-        <!-- Columna Derecha: Terminal con Guiños Retro (Prince of Persia & Kasparov's Gambit) -->
-        <div class="col-lg-6 col-xl-5">
-          <div class="terminal-window rounded-4 overflow-hidden border border-secondary border-opacity-25 shadow">
-            <!-- Barra superior estilo macOS / Linux -->
-            <div class="terminal-header d-flex align-items-center justify-content-between px-3 py-2 border-bottom border-secondary border-opacity-25">
-              <div class="d-flex align-items-center gap-2">
-                <span class="term-dot term-dot-red"></span>
-                <span class="term-dot term-dot-yellow"></span>
-                <span class="term-dot term-dot-green"></span>
+      <!-- Columna Derecha: Terminal con Guiños Retro (Prince of Persia & Kasparov's Gambit) -->
+      <div class="col-lg-6 col-xl-5">
+        <div class="terminal-window rounded-2 overflow-hidden">
+          <!-- Barra superior estilo macOS / Linux -->
+          <div class="terminal-header d-flex align-items-center justify-content-between px-3 py-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="term-dot term-dot-red"></span>
+              <span class="term-dot term-dot-yellow"></span>
+              <span class="term-dot term-dot-green"></span>
+            </div>
+            <span class="small font-monospace text-muted-custom" style="font-size: 0.75rem;">guest@cacrespo.xyz: ~</span>
+            <div style="width: 36px;"></div>
+          </div>
+
+          <!-- Contenido de la Terminal -->
+          <div class="terminal-body p-3 p-md-4 font-monospace">
+            <!-- Estado Normal -->
+            <div id="term-normal-state">
+              <div class="mb-2">
+                <span class="text-accent fw-semibold">carlos@lab</span>:<span class="text-info">~</span>$ ./system_diagnostic.sh
               </div>
-              <span class="small font-monospace text-muted-custom">guest@cacrespo.xyz: ~</span>
-              <div style="width: 36px;"></div>
+
+              <!-- Referencias a Juegos Retro (aleatorias) -->
+              <div id="term-game-lines">
+                <div class="text-muted-custom mb-2 d-flex align-items-start gap-2">
+                  <span class="text-warning">⚔</span>
+                  <span><strong class="text-warning">Prince of Persia:</strong> 59 min left • Drinking potion to restore HP 🧪</span>
+                </div>
+                <div class="text-muted-custom mb-3 d-flex align-items-start gap-2">
+                  <span class="text-info">♟</span>
+                  <span><strong class="text-info">Kasparov's Gambit:</strong> Garry: <em>"Are you sure?"</em></span>
+                </div>
+              </div>
+
+              <!-- Historial interactivo de comandos -->
+              <div id="term-history"></div>
+
+              <!-- Línea de comando interactiva (Totalmente funcional) -->
+              <form id="term-form" class="pt-2 border-top border-secondary border-opacity-25 d-flex align-items-center m-0 p-0 position-relative" onsubmit="return false;">
+                <label for="term-input" class="text-accent fw-semibold me-1 text-nowrap mb-0">guest@lab:<span class="text-info">~</span>$&nbsp;</label>
+                <div class="position-relative flex-grow-1 d-flex align-items-center overflow-hidden" style="min-height: 1.5rem;">
+                  <span id="term-cmd-display" class="text-info font-monospace text-nowrap"></span>
+                  <span class="terminal-cursor text-accent">█</span>
+                  <input type="text" id="term-input" class="term-input-stealth" autocomplete="off" spellcheck="false" aria-label="Terminal command input" maxlength="40">
+                </div>
+              </form>
+
+              <!-- Comandos rápidos clickeables -->
+              <div class="small text-muted-custom mt-2 d-flex align-items-center flex-wrap gap-1" style="font-size: 0.72rem;">
+                <i class="bi bi-terminal me-1 text-info"></i>
+                <span>Try:</span>
+                <button type="button" class="btn btn-link p-0 text-info text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">help</button>,
+                <button type="button" class="btn btn-link p-0 text-info text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">skills</button>,
+                <button type="button" class="btn btn-link p-0 text-info text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">projects</button>,
+                <button type="button" class="btn btn-link p-0 text-info text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">contact</button>,
+                <button type="button" class="btn btn-link p-0 text-warning text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">panic</button>
+              </div>
             </div>
 
-            <!-- Contenido de la Terminal -->
-            <div class="terminal-body p-3 p-md-4 font-monospace fs-6">
-              <!-- Estado Normal -->
-              <div id="term-normal-state">
-                <div class="mb-2">
-                  <span class="text-accent fw-bold">carlos@lab</span>:<span class="text-info">~</span>$ ./system_diagnostic.sh
-                </div>
-
-                <!-- Referencias a Juegos Retro (aleatorias) -->
-                <div id="term-game-lines">
-                  <div class="text-muted-custom mb-2 d-flex align-items-start gap-2">
-                    <span class="text-warning">⚔</span>
-                    <span><strong class="text-warning">Prince of Persia:</strong> 59 min left • Drinking potion to restore HP 🧪</span>
-                  </div>
-                  <div class="text-muted-custom mb-3 d-flex align-items-start gap-2">
-                    <span class="text-info">♟</span>
-                    <span><strong class="text-info">Kasparov's Gambit:</strong> Garry: <em>"Are you sure?"</em></span>
-                  </div>
-                </div>
-
-                <!-- Historial interactivo de comandos -->
-                <div id="term-history"></div>
-
-                <!-- Línea de comando interactiva (Totalmente funcional) -->
-                <form id="term-form" class="pt-2 border-top border-secondary border-opacity-25 d-flex align-items-center m-0 p-0 position-relative" onsubmit="return false;">
-                  <label for="term-input" class="text-accent fw-bold me-1 text-nowrap mb-0">guest@lab:<span class="text-info">~</span>$&nbsp;</label>
-                  <div class="position-relative flex-grow-1 d-flex align-items-center overflow-hidden" style="min-height: 1.5rem;">
-                    <span id="term-cmd-display" class="text-info font-monospace text-nowrap"></span>
-                    <span class="terminal-cursor text-accent">█</span>
-                    <input type="text" id="term-input" class="term-input-stealth" autocomplete="off" spellcheck="false" aria-label="Terminal command input" maxlength="40">
-                  </div>
-                </form>
-
-                <!-- Comandos rápidos clickeables -->
-                <div class="small text-muted-custom mt-2 d-flex align-items-center flex-wrap gap-1" style="font-size: 0.72rem;">
-                  <i class="bi bi-terminal me-1 text-info"></i>
-                  <span>Try:</span>
-                  <button type="button" class="btn btn-link p-0 text-info text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">help</button>,
-                  <button type="button" class="btn btn-link p-0 text-info text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">skills</button>,
-                  <button type="button" class="btn btn-link p-0 text-info text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">projects</button>,
-                  <button type="button" class="btn btn-link p-0 text-info text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">contact</button>,
-                  <button type="button" class="btn btn-link p-0 text-warning text-decoration-none term-quick-cmd font-monospace" style="font-size: 0.72rem;">panic</button>
-                </div>
+            <!-- Estado Kernel Panic (Easter Egg) -->
+            <div id="term-panic-state" class="d-none">
+              <div class="text-danger fw-bold mb-1">[ 0.042103] Kernel panic - not syncing: Fatal Exception</div>
+              <div class="text-warning small mb-1" id="panic-comm-line">[ 0.042189] CPU: 0 PID: 1337 Comm: crash_cmd</div>
+              <div class="text-secondary small mb-2">[ 0.042250] Hardware: IBM PC/AT 486DX2 • Sound Blaster 16</div>
+              <div class="text-light-50 small mb-1">Call Trace:</div>
+              <div id="panic-call-trace" class="text-muted-custom small ps-2 font-monospace">
+                &gt; [<span class="text-info">0xc02a4e12</span>] prince_of_persia_fell_on_spikes+0x42<br>
+                &gt; [<span class="text-info">0xc031b804</span>] kasparov_gambit_blunder("Are you sure?")+0x88<br>
+                &gt; [<span class="text-info">0xc0107291</span>] sys_enter_key_pressed+0x13
               </div>
-
-              <!-- Estado Kernel Panic (Easter Egg) -->
-              <div id="term-panic-state" class="d-none">
-                <div class="text-danger fw-bold mb-1">[ 0.042103] Kernel panic - not syncing: Fatal Exception</div>
-                <div class="text-warning small mb-1" id="panic-comm-line">[ 0.042189] CPU: 0 PID: 1337 Comm: crash_cmd</div>
-                <div class="text-secondary small mb-2">[ 0.042250] Hardware: IBM PC/AT 486DX2 • Sound Blaster 16</div>
-                <div class="text-light-50 small mb-1">Call Trace:</div>
-                <div id="panic-call-trace" class="text-muted-custom small ps-2 font-monospace">
-                  &gt; [<span class="text-info">0xc02a4e12</span>] prince_of_persia_fell_on_spikes+0x42<br>
-                  &gt; [<span class="text-info">0xc031b804</span>] kasparov_gambit_blunder("Are you sure?")+0x88<br>
-                  &gt; [<span class="text-info">0xc0107291</span>] sys_enter_key_pressed+0x13
-                </div>
-                <div class="text-danger small mt-2 mb-2">---[ end Kernel panic: System halted ]---</div>
-                <div class="pt-2 border-top border-secondary border-opacity-25 small text-muted-custom d-flex justify-content-between align-items-center">
-                  <span>Rebooting in <span id="panic-timer" class="text-warning fw-bold">5</span>s...</span>
-                  <button type="button" id="panic-reboot-btn" class="btn btn-sm btn-outline-warning py-0 px-2 font-monospace" style="font-size: 0.75rem;">[ Reboot Now ]</button>
-                </div>
+              <div class="text-danger small mt-2 mb-2">---[ end Kernel panic: System halted ]---</div>
+              <div class="pt-2 border-top border-secondary border-opacity-25 small text-muted-custom d-flex justify-content-between align-items-center">
+                <span>Rebooting in <span id="panic-timer" class="text-warning fw-bold">5</span>s...</span>
+                <button type="button" id="panic-reboot-btn" class="btn btn-sm btn-outline-warning py-0 px-2 font-monospace" style="font-size: 0.75rem;">[ Reboot Now ]</button>
               </div>
             </div>
           </div>
@@ -109,24 +107,23 @@
     </div>
   </section>
 
-  <div class="row g-4 align-items-stretch">
+  <!-- Two-Column Open Swiss Editorial Split -->
+  <div class="row g-4 g-lg-0">
     <!-- Left Column -->
-    <div class="col-lg-8 d-flex flex-column">
+    <div class="col-lg-7 pe-lg-5 d-flex flex-column">
       <!-- About Me Section -->
-      <article class="card card-modern mb-4">
-        <div class="card-header bg-transparent border-bottom border-light-subtle py-3">
-          <h2 class="h5 mb-0 fw-bold text-accent"><i class="bi bi-person-circle me-2"></i>About Me</h2>
-        </div>
-        <div class="card-body p-4 fs-5 lh-base">
+      <article class="pb-4 mb-4 border-bottom swiss-rule">
+        <h2 class="swiss-label mb-3">About Me</h2>
+        <div class="text-secondary-custom lh-lg" style="font-size: 1.02rem;">
           <p>
-              My name is Carlos and I live in the city of <strong class="text-accent border-bottom border-success border-2" data-bs-toggle="tooltip" data-bs-placement="top" title="The city is the birthplace of some of the main rock bands of the country, such as Sumo, Divididos and Las Pelotas. En el oeste está el agite!">Hurlingham</strong> — Rock capital of the world!<br>
-              I have a Bachelor's degree in <strong>Sociology</strong> from the University of Buenos Aires and extensive experience in data engineering and analysis, which helps me connect the dots between technical aspects and real user needs.
+              My name is Carlos and I live in the city of <strong class="text-main swiss-tooltip-term" data-bs-toggle="tooltip" data-bs-placement="top" title="The city is the birthplace of some of the main rock bands of the country, such as Sumo, Divididos and Las Pelotas. En el oeste está el agite!">Hurlingham</strong> — Rock capital of the world!<br>
+              I have a Bachelor's degree in <strong class="text-main">Sociology</strong> from the University of Buenos Aires and extensive experience in data engineering and analysis, which helps me connect the dots between technical aspects and real user needs.
           </p>
           <p>
-            After a successful transition from Data Analyst to Data Engineer, I am now focusing on my passion for <strong>Software Development</strong>. I have extensive experience with Python and the "Modern Data Stack".
+            After a successful transition from Data Analyst to Data Engineer, I am now focusing on my passion for <strong class="text-main">Software Development</strong>. I have extensive experience with Python and the "Modern Data Stack".
           </p>
           <p>
-            I'm also a strong believer in community and contribute to open-source projects, such as the <a href="https://github.com/python/python-docs-es" class="fw-bold text-accent text-accent-hover text-decoration-underline" target="_blank" rel="noopener">Spanish translation of Python's documentation</a>. I also co-organize local events like <a href="https://pub.com.ar/pyday/2025/hurlingham/" class="fw-bold text-accent text-accent-hover text-decoration-underline" target="_blank" rel="noopener">PyDay Hurlingham</a>.
+            I'm also a strong believer in community and contribute to open-source projects, such as the <a href="https://github.com/python/python-docs-es" class="fw-medium text-accent text-accent-hover" target="_blank" rel="noopener">Spanish translation of Python's documentation</a>. I also co-organize local events like <a href="https://pub.com.ar/pyday/2025/hurlingham/" class="fw-medium text-accent text-accent-hover" target="_blank" rel="noopener">PyDay Hurlingham</a>.
           </p>
           <p class="mb-0">
             If you're interested in the intersection of data, technology, and society, let's connect!
@@ -135,55 +132,47 @@
       </article>
 
       <!-- About This Site Section -->
-      <section class="card card-modern bg-light-subtle-custom flex-grow-1">
-        <div class="card-header bg-transparent border-bottom border-light-subtle py-3">
-          <h3 class="h6 mb-0 fw-bold text-accent"><i class="bi bi-info-circle me-2"></i>About This Site</h3>
+      <section class="d-flex flex-column justify-content-between flex-grow-1">
+        <div>
+          <h3 class="swiss-label mb-3">About This Site</h3>
+          <p class="mb-2 text-secondary-custom" style="font-size: 0.95rem;">
+            This website is built with <strong class="text-main">Django</strong> and styled using a custom modern <strong class="text-main">Emerald &amp; Slate</strong> theme with a dark/light mode toggle.
+          </p>
+          <p class="mb-0 text-muted-custom small">
+            Images shown are mine or by the mentioned author. Icons from <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener" class="text-accent text-accent-hover">Bootstrap Icons</a>.
+          </p>
         </div>
-        <div class="card-body p-4 d-flex flex-column justify-content-between">
-          <div>
-            <p class="mb-2">
-              This website is built with <strong>Django</strong> and styled using a custom modern <strong>Emerald &amp; Slate</strong> theme with a dark/light mode toggle.
-            </p>
-            <p class="mb-0 text-muted-custom small">
-              Images shown are mine or by the mentioned author. Icons from <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener" class="text-accent text-accent-hover">Bootstrap Icons</a>.
-            </p>
-          </div>
-          <div class="pt-3 border-top border-light-subtle mt-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <span class="text-muted-custom small">Open source codebase</span>
-            <a href="https://github.com/cacrespo/website" target="_blank" rel="noopener" class="btn btn-sm btn-outline-custom d-inline-flex align-items-center gap-1">
-              <i class="bi bi-github"></i> View Repository
-            </a>
-          </div>
+        <div class="pt-3 border-top swiss-rule mt-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+          <span class="meta-mono">Open source codebase</span>
+          <a href="https://github.com/cacrespo/website" target="_blank" rel="noopener" class="btn btn-sm btn-outline-custom d-inline-flex align-items-center gap-1">
+            <i class="bi bi-github"></i> View Repository
+          </a>
         </div>
       </section>
-   </div>
+    </div>
 
     <!-- Right Column -->
-    <aside class="col-lg-4 d-flex flex-column">
+    <aside class="col-lg-5 swiss-col-divider d-flex flex-column">
       <!-- Recent Activities Section -->
-      <div class="card card-modern h-100 flex-grow-1">
-        <div class="card-header bg-transparent border-bottom border-light-subtle py-3">
-          <h4 class="h6 mb-0 fw-bold text-uppercase tracking-wider text-accent"><i class="bi bi-activity me-2"></i>What I've Been Up To</h4>
-        </div>
-        <div class="card-body p-0">
-          <ul class="list-group list-group-flush rounded-bottom">
-            {% for activity in activities %}
-              <li class="list-group-item p-4 border-bottom-0 hover-bg-light-subtle transition-all">
-                <div class="d-flex flex-column gap-2">
-                  <p class="mb-0 fw-medium small">{{ activity.details }}</p>
-                  <a href="{{ activity.link }}" class="btn btn-sm btn-outline-custom d-inline-block align-self-start" target="_blank" rel="noopener">
-                    {{ activity.link_hpv }} <i class="bi bi-box-arrow-up-right ms-1"></i>
-                  </a>
-                </div>
-              </li>
-            {% empty %}
-              <li class="list-group-item p-4 text-center text-muted">No recent activities to show.</li>
-            {% endfor %}
-          </ul>
-        </div>
-        <div class="card-footer bg-transparent py-3 border-top border-light-subtle rounded-bottom mt-auto">
+      <div class="d-flex flex-column h-100 flex-grow-1">
+        <h4 class="swiss-label mb-3">What I've Been Up To</h4>
+        <ul class="list-unstyled mb-0 flex-grow-1">
+          {% for activity in activities %}
+            <li class="py-3 {% if not forloop.first %}border-top swiss-rule{% endif %}">
+              <div class="d-flex flex-column gap-2">
+                <p class="mb-0 text-secondary-custom small lh-base">{{ activity.details }}</p>
+                <a href="{{ activity.link }}" class="btn btn-sm btn-outline-custom d-inline-flex align-items-center align-self-start gap-1" target="_blank" rel="noopener">
+                  {{ activity.link_hpv }} <i class="bi bi-arrow-up-right"></i>
+                </a>
+              </div>
+            </li>
+          {% empty %}
+            <li class="py-4 text-muted-custom small">No recent activities to show.</li>
+          {% endfor %}
+        </ul>
+        <div class="pt-3 border-top swiss-rule mt-3">
           <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <span class="small fw-semibold text-muted-custom">Stay connected:</span>
+            <span class="meta-mono">Stay connected:</span>
             <div class="d-flex align-items-center gap-2">
               <a href="https://www.linkedin.com/in/carloscrespoi" target="_blank" rel="noopener" class="btn btn-sm btn-outline-custom py-1 px-2 d-inline-flex align-items-center gap-1" title="Connect on LinkedIn">
                 <i class="bi bi-linkedin"></i> LinkedIn
@@ -200,11 +189,11 @@
 
   {% if latest_posts %}
   <!-- Latest From The Blog Section -->
-  <section class="mt-5 pt-2">
-    <div class="d-flex align-items-center justify-content-between mb-4">
+  <section class="mt-5 pt-5 border-top swiss-rule">
+    <div class="d-flex align-items-end justify-content-between mb-4 flex-wrap gap-2">
       <div>
-        <h3 class="h4 mb-1 fw-bold text-gradient">
-          <i class="bi bi-journal-text me-2"></i>Latest from the Blog
+        <h3 class="h4 mb-1 fw-semibold">
+          Latest from the Blog
         </h3>
         <p class="text-muted-custom small mb-0">Thoughts, experiments, and technical deep dives.</p>
       </div>
@@ -213,20 +202,16 @@
       </a>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-3">
       {% for post in latest_posts %}
       <div class="col-md-4">
-        <article class="card card-modern h-100 d-flex flex-column transition-all shadow-sm">
+        <article class="card card-modern h-100 d-flex flex-column">
           <div class="card-body p-4 d-flex flex-column">
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-              <span class="small text-muted-custom">
-                <i class="bi bi-calendar3 me-1"></i>{{ post.created_at|date:"M d, Y" }}
-              </span>
-              <span class="small text-muted-custom">
-                <i class="bi bi-clock me-1"></i>{{ post.estimated_read_time }} min read
-              </span>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2 meta-mono">
+              <span>{{ post.created_at|date:"M d, Y" }}</span>
+              <span>{{ post.estimated_read_time }} min read</span>
             </div>
-            <h4 class="h5 fw-bold mb-2">
+            <h4 class="h6 fw-semibold mb-2 lh-sm">
               <a href="{% url 'blog_post' slug=post.slug %}" class="text-decoration-none text-main stretched-link">
                 {{ post.title }}
               </a>
@@ -234,9 +219,9 @@
             <p class="small text-muted-custom mb-3 flex-grow-1">
               {{ post.plain_text_preview }}...
             </p>
-            <div class="mt-auto pt-2 border-top border-light-subtle d-flex align-items-center justify-content-between">
-              <span class="small text-accent fw-semibold">Read article</span>
-              <i class="bi bi-arrow-right text-accent"></i>
+            <div class="mt-auto pt-2 border-top swiss-rule d-flex align-items-center justify-content-between">
+              <span class="meta-mono text-main">Read article</span>
+              <i class="bi bi-arrow-right small text-muted-custom"></i>
             </div>
           </div>
         </article>
@@ -251,28 +236,20 @@
 
 {% block extra_css %}
 <style>
-  .max-width-700 { max-width: 700px; }
-  .tracking-wider { letter-spacing: 0.1rem; }
-  .letter-spacing-1 { letter-spacing: 1px; }
-  
-  .hover-bg-light-subtle:hover {
-    background-color: rgba(148, 163, 184, 0.04);
-  }
-  
-  .transition-all {
-    transition: all 0.3s ease-in-out;
-  }
-
-  /* Terminal Window Styles */
+  /* Terminal Window Styles — Graphite Swiss Frame */
   .terminal-window {
-    background-color: #0b111e;
-    color: #e2e8f0;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    background-color: #0c0c0e;
+    color: #e4e4e7;
+    border: 1px solid #27272a;
+    transition: border-color 0.2s ease;
   }
 
   /* High-contrast colors for WCAG AA compliance inside terminal */
+  .terminal-window .text-accent {
+    color: #34d399 !important;
+  }
   .terminal-window .text-muted-custom {
-    color: #94a3b8 !important;
+    color: #a1a1aa !important;
   }
   .terminal-window .text-info {
     color: #38bdf8 !important;
@@ -282,11 +259,14 @@
   }
 
   .terminal-header {
-    background-color: rgba(15, 23, 42, 0.85);
+    background-color: #121215;
+    border-bottom: 1px solid #27272a;
   }
 
   .terminal-body {
     cursor: text;
+    font-size: 0.84rem;
+    line-height: 1.55;
     min-height: 200px;
     max-height: 320px;
     overflow-y: auto;
@@ -294,24 +274,24 @@
   }
 
   .terminal-body::-webkit-scrollbar {
-    width: 6px;
+    width: 5px;
   }
   .terminal-body::-webkit-scrollbar-thumb {
-    background-color: rgba(148, 163, 184, 0.25);
+    background-color: #27272a;
     border-radius: 3px;
   }
 
   .term-quick-cmd {
-    transition: all 0.2s ease;
+    transition: opacity 0.15s ease;
   }
   .term-quick-cmd:hover {
-    filter: brightness(1.3);
+    filter: brightness(1.25);
     text-decoration: underline !important;
   }
 
   .term-dot {
-    width: 11px;
-    height: 11px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     display: inline-block;
   }
